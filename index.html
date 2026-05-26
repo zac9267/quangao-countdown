@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>圈圈 · 高考倒计时</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            color: #fff;
+            background: linear-gradient(135deg, #0a0a1a 0%, #141438 30%, #1a1040 60%, #0d0d2b 100%);
+            background-attachment: fixed;
+            overflow: hidden;
+        }
+
+        /* 星光背景 */
+        .stars {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle var(--dur) ease-in-out infinite;
+            animation-delay: var(--delay);
+            opacity: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.8; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        /* 顶部标识 */
+        .header {
+            margin-bottom: 2rem;
+        }
+
+        .header-emoji {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            background: linear-gradient(90deg, #a78bfa, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shimmer 3s linear infinite;
+        }
+
+        @keyframes shimmer {
+            to { background-position: 200% center; }
+        }
+
+        .header-subtitle {
+            font-size: 0.95rem;
+            color: #8888aa;
+            margin-top: 0.5rem;
+            letter-spacing: 0.2em;
+        }
+
+        /* 当前时间 */
+        .now-time {
+            font-size: 1.5rem;
+            color: #bbb;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.3rem;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+        }
+
+        .now-date {
+            font-size: 0.9rem;
+            color: #777;
+            margin-bottom: 2.5rem;
+        }
+
+        /* 倒计时 */
+        .countdown-label {
+            font-size: 0.85rem;
+            color: #666;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+        }
+
+        .countdown {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 1.2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .countdown-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 90px;
+        }
+
+        .countdown-num {
+            font-size: 4rem;
+            font-weight: 700;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            line-height: 1;
+            color: #e2e8ff;
+            text-shadow: 0 0 30px rgba(139, 92, 246, 0.4);
+            transition: all 0.3s;
+        }
+
+        .countdown-num.pulse {
+            text-shadow: 0 0 50px rgba(139, 92, 246, 0.7);
+        }
+
+        .countdown-label-small {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        .countdown-sep {
+            font-size: 3.5rem;
+            font-weight: 300;
+            color: #444;
+            padding-top: 0.2rem;
+        }
+
+        /* 励志文案 */
+        .motto {
+            margin-top: 2rem;
+            font-size: 1.1rem;
+            color: #7c7caa;
+            letter-spacing: 0.15em;
+            font-style: italic;
+            opacity: 0.8;
+            transition: opacity 2s;
+        }
+
+        .motto:nth-child(2) { margin-top: 0.5rem; }
+
+        /* 清华徽标区域 */
+        .target-info {
+            margin-top: 3rem;
+            font-size: 0.8rem;
+            color: #555;
+            letter-spacing: 0.1em;
+        }
+
+        .target-info strong {
+            color: #8b5cf6;
+            font-weight: 600;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .countdown-num { font-size: 2.5rem; }
+            .countdown-block { min-width: 60px; }
+            .countdown { gap: 0.6rem; }
+            .countdown-sep { font-size: 2.2rem; }
+            .header-title { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 星空 -->
+    <div class="stars" id="stars"></div>
+
+    <div class="container">
+        <!-- 顶部 -->
+        <div class="header">
+            <div class="header-emoji">🎓</div>
+            <div class="header-title">圈圈 · 高考倒计时</div>
+            <div class="header-subtitle">清华，我们来了</div>
+        </div>
+
+        <!-- 当前时间 -->
+        <div class="now-time" id="nowTime">--:--:--</div>
+        <div class="now-date" id="nowDate">----年--月--日 星期-</div>
+
+        <!-- 倒计时 -->
+        <div class="countdown-label">距离高考还有</div>
+        <div class="countdown">
+            <div class="countdown-block">
+                <div class="countdown-num" id="days">--</div>
+                <div class="countdown-label-small">天</div>
+            </div>
+            <div class="countdown-sep">:</div>
+            <div class="countdown-block">
+                <div class="countdown-num" id="hours">--</div>
+                <div class="countdown-label-small">时</div>
+            </div>
+            <div class="countdown-sep">:</div>
+            <div class="countdown-block">
+                <div class="countdown-num" id="minutes">--</div>
+                <div class="countdown-label-small">分</div>
+            </div>
+            <div class="countdown-sep">:</div>
+            <div class="countdown-block">
+                <div class="countdown-num" id="seconds">--</div>
+                <div class="countdown-label-small">秒</div>
+            </div>
+        </div>
+
+        <!-- 励志文案（随机切换） -->
+        <div class="motto" id="motto"></div>
+
+        <!-- 目标信息 -->
+        <div class="target-info">
+            目标：<strong>2043年6月6日 21:00</strong> · 清华大学
+        </div>
+    </div>
+
+    <script>
+        // ========== 星光背景 ==========
+        (function createStars() {
+            const container = document.getElementById('stars');
+            const count = 80;
+            let html = '';
+            for (let i = 0; i < count; i++) {
+                const size = Math.random() * 2.5 + 0.5;
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const dur = Math.random() * 3 + 2;
+                const delay = Math.random() * 5;
+                html += `<div class="star" style="
+                    width:${size}px; height:${size}px;
+                    left:${x}%; top:${y}%;
+                    --dur:${dur}s;
+                    --delay:${delay}s;
+                "></div>`;
+            }
+            container.innerHTML = html;
+        })();
+
+        // ========== 励志文案池 ==========
+        const mottos = [
+            '每一步都算数，每一秒都珍贵',
+            '乾坤未定，你我皆是黑马',
+            '今天的努力，是明天的底气',
+            '清华不只是一个名字，是一种可能',
+            '圈圈，全世界都在等你长大',
+            '18年很长，但每一天都在缩短这个距离',
+            '不是因为有希望才坚持，而是坚持才有希望',
+            '你只管努力，时间会给你答案',
+            '未来可期，前程似锦',
+            '从今天起，做时间的朋友',
+        ];
+
+        const mottoEl = document.getElementById('motto');
+        let mottoIndex = Math.floor(Math.random() * mottos.length);
+
+        function updateMotto() {
+            mottoEl.textContent = '「 ' + mottos[mottoIndex] + ' 」';
+            mottoIndex = (mottoIndex + 1) % mottos.length;
+        }
+
+        // ========== 高考目标时间（北京时间 UTC+8） ==========
+        // 2043年6月6日 21:00:00 北京时间
+        const targetBeijing = new Date(Date.UTC(2043, 5, 6, 13, 0, 0)); // 21:00 Beijing = 13:00 UTC
+
+        // ========== 北京时间计算 ==========
+        function getBeijingNow() {
+            const now = new Date();
+            const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+            return new Date(utcMs + 8 * 3600000);
+        }
+
+        function formatBeijingDate(d) {
+            const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+            return `${d.getFullYear()}年${String(d.getMonth()+1).padStart(2,'0')}月${String(d.getDate()).padStart(2,'0')}日 星期${weekdays[d.getDay()]}`;
+        }
+
+        // ========== 倒计时计算 ==========
+        function updateCountdown() {
+            const nowBeijing = getBeijingNow();
+            const diff = targetBeijing.getTime() - nowBeijing.getTime();
+
+            // 显示当前时间
+            document.getElementById('nowTime').textContent =
+                `${String(nowBeijing.getHours()).padStart(2,'0')}:${String(nowBeijing.getMinutes()).padStart(2,'0')}:${String(nowBeijing.getSeconds()).padStart(2,'0')}`;
+            document.getElementById('nowDate').textContent = formatBeijingDate(nowBeijing);
+
+            // 倒计时
+            if (diff <= 0) {
+                document.getElementById('days').textContent = '00';
+                document.getElementById('hours').textContent = '00';
+                document.getElementById('minutes').textContent = '00';
+                document.getElementById('seconds').textContent = '00';
+                document.getElementById('motto').textContent = '「 高考加油！圈圈必胜！ 」';
+                return;
+            }
+
+            const totalSec = Math.floor(diff / 1000);
+            const d = Math.floor(totalSec / 86400);
+            const h = Math.floor((totalSec % 86400) / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = totalSec % 60;
+
+            const daysEl = document.getElementById('days');
+            const secEl = document.getElementById('seconds');
+            const prevDays = daysEl.textContent;
+
+            daysEl.textContent = String(d).padStart(2, '0');
+            document.getElementById('hours').textContent = String(h).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(m).padStart(2, '0');
+            secEl.textContent = String(s).padStart(2, '0');
+
+            // 天变化时闪烁一下
+            if (prevDays !== String(d).padStart(2, '0') && prevDays !== '--') {
+                daysEl.classList.add('pulse');
+                setTimeout(() => daysEl.classList.remove('pulse'), 300);
+            }
+        }
+
+        // ========== 启动 ==========
+        updateMotto();
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+        setInterval(updateMotto, 10000); // 每10秒换一句
+    </script>
+</body>
+</html>
